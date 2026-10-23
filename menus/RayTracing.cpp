@@ -62,6 +62,7 @@ private:
 	CMenuAction      materialsHeader;
 	CMenuCheckBox    autoPbr;
 	CMenuCheckBox    nearest;
+	CMenuCheckBox    caustics;
 	CMenuCheckBox    hudScale;
 
 	CMenuAction      unavailable;
@@ -90,6 +91,7 @@ void CMenuRayTracing::SaveCb()
 	glassTexture.WriteCvar();
 	autoPbr.WriteCvar();
 	nearest.WriteCvar();
+	caustics.WriteCvar();
 	hudScale.WriteCvar();
 
 	SaveAndPopMenu();
@@ -111,6 +113,7 @@ void CMenuRayTracing::Restore()
 	glassTexture.DiscardChanges();
 	autoPbr.DiscardChanges();
 	nearest.DiscardChanges();
+	caustics.DiscardChanges();
 	hudScale.DiscardChanges();
 }
 
@@ -209,19 +212,23 @@ void CMenuRayTracing::_Init( void )
 	glassNote.SetRect( right, 510, 320, 24 );
 
 	// Materials
-	SetupHeader( materialsHeader, L( "Materials" ), right, 560 );
+	SetupHeader( materialsHeader, L( "Materials" ), right, 545 );
 
 	autoPbr.SetNameAndStatus( L( "Auto PBR materials (Experimental)" ), L( "Metal, roughness and normal maps inferred for textures without XashRT or mod materials" ));
 	autoPbr.LinkCvar( "rt_autopbr" );
-	autoPbr.SetCoord( right, 600 );
+	autoPbr.SetCoord( right, 580 );
 
 	nearest.SetNameAndStatus( L( "Nearest texture filtering" ), L( "Crisp, unfiltered texels like the original software look" ));
 	nearest.LinkCvar( "rt_texture_nearest" );
-	nearest.SetCoord( right, 645 );
+	nearest.SetCoord( right, 620 );
+
+	caustics.SetNameAndStatus( L( "Water caustics" ), L( "Light through water draws a moving web of caustics on what it lights" ));
+	caustics.LinkCvar( "rt_caustics" );
+	caustics.SetCoord( right, 660 );
 
 	hudScale.SetNameAndStatus( L( "Auto scale HUD" ), L( "Scale HUD elements with the screen resolution" ));
 	hudScale.LinkCvar( "hud_scale" );
-	hudScale.SetCoord( right, 690 );
+	hudScale.SetCoord( right, 700 );
 
 	unavailable.iFlags = QMF_INACTIVE | QMF_DROPSHADOW;
 	unavailable.szName = L( "These options require the OpenRemix renderer (-ref openremix)" );
@@ -250,6 +257,7 @@ void CMenuRayTracing::_Init( void )
 	AddItem( materialsHeader );
 	AddItem( autoPbr );
 	AddItem( nearest );
+	AddItem( caustics );
 	AddItem( hudScale );
 	AddItem( unavailable );
 }
@@ -258,7 +266,7 @@ void CMenuRayTracing::Reload()
 {
 	bool active = !stricmp( EngFuncs::GetCvarString( "r_refdll_loaded" ), "openremix" );
 
-	CMenuBaseItem *items[] = { &upscaler, &dlssQuality, &vsync, &framegen, &framegenMult, &fog, &fogDistance, &fogScattering, &glass, &glassThin, &glassIOR, &glassTexture, &autoPbr, &nearest, &hudScale };
+	CMenuBaseItem *items[] = { &upscaler, &dlssQuality, &vsync, &framegen, &framegenMult, &fog, &fogDistance, &fogScattering, &glass, &glassThin, &glassIOR, &glassTexture, &autoPbr, &nearest, &caustics, &hudScale };
 	for( CMenuBaseItem *item : items )
 	{
 		item->SetGrayed( !active );
