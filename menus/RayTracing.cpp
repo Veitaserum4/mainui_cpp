@@ -62,7 +62,6 @@ private:
 	CMenuAction      materialsHeader;
 	CMenuCheckBox    autoPbr;
 	CMenuCheckBox    nearest;
-	CMenuAction      materialsNote;
 	CMenuCheckBox    hudScale;
 
 	CMenuAction      unavailable;
@@ -220,14 +219,9 @@ void CMenuRayTracing::_Init( void )
 	nearest.LinkCvar( "rt_texture_nearest" );
 	nearest.SetCoord( right, 645 );
 
-	materialsNote.iFlags = QMF_INACTIVE;
-	materialsNote.szName = L( "Material changes apply on the next map load" );
-	materialsNote.colorBase = uiColorHelp;
-	materialsNote.SetRect( right, 690, 320, 24 );
-
 	hudScale.SetNameAndStatus( L( "Auto scale HUD" ), L( "Scale HUD elements with the screen resolution" ));
 	hudScale.LinkCvar( "hud_scale" );
-	hudScale.SetCoord( left, 750 );
+	hudScale.SetCoord( right, 690 );
 
 	unavailable.iFlags = QMF_INACTIVE | QMF_DROPSHADOW;
 	unavailable.szName = L( "These options require the OpenRemix renderer (-ref openremix)" );
@@ -256,7 +250,6 @@ void CMenuRayTracing::_Init( void )
 	AddItem( materialsHeader );
 	AddItem( autoPbr );
 	AddItem( nearest );
-	AddItem( materialsNote );
 	AddItem( hudScale );
 	AddItem( unavailable );
 }
