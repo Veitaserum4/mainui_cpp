@@ -44,9 +44,14 @@ void UI_Video_Menu( void )
 		menu_video->banner.SetPicture( ART_BANNER );
 
 		menu_video->AddItem( menu_video->banner );
-		menu_video->AddButton( L( "Video options" ), L( "Set video options such as screen size, gamma and image quality." ), PC_VID_OPT, UI_VidOptions_Menu, QMF_NOTIFY );
+		// The renderer only changes on restart: OpenRemix has its own options page, and none of
+		// the video options (OpenGL and software renderer settings) apply to it
+		const bool openremix = !stricmp( EngFuncs::GetCvarString( "r_refdll_loaded" ), "openremix" );
+		if( !openremix )
+			menu_video->AddButton( L( "Video options" ), L( "Set video options such as screen size, gamma and image quality." ), PC_VID_OPT, UI_VidOptions_Menu, QMF_NOTIFY );
 		menu_video->AddButton( L( "Video modes" ), L( "Set video modes and configure 3D accelerators." ), PC_VID_MODES, UI_VidModes_Menu, QMF_NOTIFY );
-		menu_video->AddButton( L( "Ray tracing" ), L( "Configure the OpenRemix path tracer: upscaling, fog and glass." ), "gfx/shell/btn_raytracing", UI_RayTracing_Menu, QMF_NOTIFY, 'r' ); // no art: drawn as text
+		if( openremix )
+			menu_video->AddButton( L( "Ray tracing" ), L( "Configure the OpenRemix path tracer: upscaling, fog, glass and materials." ), "gfx/shell/btn_raytracing", UI_RayTracing_Menu, QMF_NOTIFY, 'r' ); // no art: drawn as text
 		menu_video->AddButton( L( "Done" ), L( "Go back to the previous menu" ), PC_DONE, VoidCb( &CMenuFramework::Hide ), QMF_NOTIFY );
 	}
 

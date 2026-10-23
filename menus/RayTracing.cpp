@@ -61,7 +61,9 @@ private:
 
 	CMenuAction      materialsHeader;
 	CMenuCheckBox    autoPbr;
+	CMenuCheckBox    nearest;
 	CMenuAction      materialsNote;
+	CMenuCheckBox    hudScale;
 
 	CMenuAction      unavailable;
 };
@@ -88,6 +90,8 @@ void CMenuRayTracing::SaveCb()
 	glassIOR.WriteCvar();
 	glassTexture.WriteCvar();
 	autoPbr.WriteCvar();
+	nearest.WriteCvar();
+	hudScale.WriteCvar();
 
 	SaveAndPopMenu();
 }
@@ -107,6 +111,8 @@ void CMenuRayTracing::Restore()
 	glassIOR.DiscardChanges();
 	glassTexture.DiscardChanges();
 	autoPbr.DiscardChanges();
+	nearest.DiscardChanges();
+	hudScale.DiscardChanges();
 }
 
 void CMenuRayTracing::RestoreCb()
@@ -206,19 +212,27 @@ void CMenuRayTracing::_Init( void )
 	// Materials
 	SetupHeader( materialsHeader, L( "Materials" ), right, 560 );
 
-	autoPbr.SetNameAndStatus( L( "Auto PBR materials" ), L( "Metal, roughness and normal maps inferred for textures without XashRT or mod materials" ));
+	autoPbr.SetNameAndStatus( L( "Auto PBR materials (Experimental)" ), L( "Metal, roughness and normal maps inferred for textures without XashRT or mod materials" ));
 	autoPbr.LinkCvar( "rt_autopbr" );
 	autoPbr.SetCoord( right, 600 );
+
+	nearest.SetNameAndStatus( L( "Nearest texture filtering" ), L( "Crisp, unfiltered texels like the original software look" ));
+	nearest.LinkCvar( "rt_texture_nearest" );
+	nearest.SetCoord( right, 645 );
 
 	materialsNote.iFlags = QMF_INACTIVE;
 	materialsNote.szName = L( "Material changes apply on the next map load" );
 	materialsNote.colorBase = uiColorHelp;
-	materialsNote.SetRect( right, 645, 320, 24 );
+	materialsNote.SetRect( right, 690, 320, 24 );
+
+	hudScale.SetNameAndStatus( L( "Auto scale HUD" ), L( "Scale HUD elements with the screen resolution" ));
+	hudScale.LinkCvar( "hud_scale" );
+	hudScale.SetCoord( left, 750 );
 
 	unavailable.iFlags = QMF_INACTIVE | QMF_DROPSHADOW;
 	unavailable.szName = L( "These options require the OpenRemix renderer (-ref openremix)" );
 	unavailable.colorBase = uiColorHelp;
-	unavailable.SetRect( right, 700, 400, 24 );
+	unavailable.SetRect( right, 735, 400, 24 );
 
 	AddItem( banner );
 	AddButton( L( "Done" ), nullptr, PC_DONE, VoidCb( &CMenuRayTracing::SaveCb ));
@@ -241,7 +255,9 @@ void CMenuRayTracing::_Init( void )
 	AddItem( glassNote );
 	AddItem( materialsHeader );
 	AddItem( autoPbr );
+	AddItem( nearest );
 	AddItem( materialsNote );
+	AddItem( hudScale );
 	AddItem( unavailable );
 }
 
@@ -249,7 +265,7 @@ void CMenuRayTracing::Reload()
 {
 	bool active = !stricmp( EngFuncs::GetCvarString( "r_refdll_loaded" ), "openremix" );
 
-	CMenuBaseItem *items[] = { &upscaler, &dlssQuality, &vsync, &framegen, &framegenMult, &fog, &fogDistance, &fogScattering, &glass, &glassThin, &glassIOR, &glassTexture, &autoPbr };
+	CMenuBaseItem *items[] = { &upscaler, &dlssQuality, &vsync, &framegen, &framegenMult, &fog, &fogDistance, &fogScattering, &glass, &glassThin, &glassIOR, &glassTexture, &autoPbr, &nearest, &hudScale };
 	for( CMenuBaseItem *item : items )
 	{
 		item->SetGrayed( !active );

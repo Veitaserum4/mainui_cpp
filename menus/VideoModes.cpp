@@ -171,8 +171,11 @@ void CMenuRenderersModel::Update()
 
 void CMenuVidModes::GetRendererConfig()
 {
-	// get current _configured_ renderer
-	const char *refdll = EngFuncs::GetCvarString( "r_refdll" );
+	// the renderer in use (a -ref command line argument outranks the configured one),
+	// else the configured one
+	const char *refdll = EngFuncs::GetCvarString( "r_refdll_loaded" );
+	if( !refdll[0] )
+		refdll = EngFuncs::GetCvarString( "r_refdll" );
 
 	if( !refdll[0] )
 	{
