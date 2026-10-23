@@ -59,6 +59,10 @@ private:
 	CMenuSlider      glassTexture;
 	CMenuAction      glassNote;
 
+	CMenuAction      materialsHeader;
+	CMenuCheckBox    autoPbr;
+	CMenuAction      materialsNote;
+
 	CMenuAction      unavailable;
 };
 
@@ -83,6 +87,7 @@ void CMenuRayTracing::SaveCb()
 	glassThin.WriteCvar();
 	glassIOR.WriteCvar();
 	glassTexture.WriteCvar();
+	autoPbr.WriteCvar();
 
 	SaveAndPopMenu();
 }
@@ -101,6 +106,7 @@ void CMenuRayTracing::Restore()
 	glassThin.DiscardChanges();
 	glassIOR.DiscardChanges();
 	glassTexture.DiscardChanges();
+	autoPbr.DiscardChanges();
 }
 
 void CMenuRayTracing::RestoreCb()
@@ -197,10 +203,22 @@ void CMenuRayTracing::_Init( void )
 	glassNote.colorBase = uiColorHelp;
 	glassNote.SetRect( right, 510, 320, 24 );
 
+	// Materials
+	SetupHeader( materialsHeader, L( "Materials" ), right, 560 );
+
+	autoPbr.SetNameAndStatus( L( "Auto PBR materials" ), L( "Metal, roughness and normal maps inferred for textures without XashRT or mod materials" ));
+	autoPbr.LinkCvar( "rt_autopbr" );
+	autoPbr.SetCoord( right, 600 );
+
+	materialsNote.iFlags = QMF_INACTIVE;
+	materialsNote.szName = L( "Material changes apply on the next map load" );
+	materialsNote.colorBase = uiColorHelp;
+	materialsNote.SetRect( right, 645, 320, 24 );
+
 	unavailable.iFlags = QMF_INACTIVE | QMF_DROPSHADOW;
 	unavailable.szName = L( "These options require the OpenRemix renderer (-ref openremix)" );
 	unavailable.colorBase = uiColorHelp;
-	unavailable.SetRect( right, 560, 400, 24 );
+	unavailable.SetRect( right, 700, 400, 24 );
 
 	AddItem( banner );
 	AddButton( L( "Done" ), nullptr, PC_DONE, VoidCb( &CMenuRayTracing::SaveCb ));
@@ -221,6 +239,9 @@ void CMenuRayTracing::_Init( void )
 	AddItem( glassIOR );
 	AddItem( glassTexture );
 	AddItem( glassNote );
+	AddItem( materialsHeader );
+	AddItem( autoPbr );
+	AddItem( materialsNote );
 	AddItem( unavailable );
 }
 
@@ -228,7 +249,7 @@ void CMenuRayTracing::Reload()
 {
 	bool active = !stricmp( EngFuncs::GetCvarString( "r_refdll_loaded" ), "openremix" );
 
-	CMenuBaseItem *items[] = { &upscaler, &dlssQuality, &vsync, &framegen, &framegenMult, &fog, &fogDistance, &fogScattering, &glass, &glassThin, &glassIOR, &glassTexture };
+	CMenuBaseItem *items[] = { &upscaler, &dlssQuality, &vsync, &framegen, &framegenMult, &fog, &fogDistance, &fogScattering, &glass, &glassThin, &glassIOR, &glassTexture, &autoPbr };
 	for( CMenuBaseItem *item : items )
 	{
 		item->SetGrayed( !active );
