@@ -25,6 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "CheckBox.h"
 #include "SpinControl.h"
 #include "StringArrayModel.h"
+#include "Action.h"
 
 #define ART_BANNER			"gfx/shell/head_audio"
 
@@ -51,6 +52,13 @@ private:
 	CMenuCheckBox muteFocusLost;
 	CMenuCheckBox vibrationEnable;
 
+	// Steam Audio in the engine (s_rt*)
+	CMenuAction      rtHeader;
+	CMenuCheckBox    rtAudio;
+	CMenuCheckBox    rtHrtf;
+	CMenuCheckBox    rtReflections;
+	CMenuSpinControl rtQuality;
+
 	float oldVibrate;
 };
 
@@ -70,6 +78,18 @@ void CMenuAudio::GetConfig( void )
 	useAlphaDSP.LinkCvar( "dsp_coeff_table" );
 	muteFocusLost.LinkCvar( "snd_mute_losefocus" );
 	vibrationEnable.LinkCvar( "vibration_enable" );
+
+	rtAudio.LinkCvar( "s_rt" );
+	rtHrtf.LinkCvar( "s_rt_hrtf" );
+	rtReflections.LinkCvar( "s_rt_reflections" );
+	rtQuality.LinkCvar( "s_rt_quality", CMenuEditable::CVAR_VALUE );
+
+	// an engine without Steam Audio has none of these
+	const bool haveRt = EngFuncs::GetCvarString( "s_rt" )[0] != '\0';
+	rtAudio.SetGrayed( !haveRt );
+	rtHrtf.SetGrayed( !haveRt );
+	rtReflections.SetGrayed( !haveRt );
+	rtQuality.SetGrayed( !haveRt );
 
 	if( !vibrationEnable.bChecked )
 		vibration.SetGrayed( true );
@@ -104,6 +124,10 @@ void CMenuAudio::SaveAndPopMenu()
 	useAlphaDSP.WriteCvar();
 	muteFocusLost.WriteCvar();
 	vibrationEnable.WriteCvar();
+	rtAudio.WriteCvar();
+	rtHrtf.WriteCvar();
+	rtReflections.WriteCvar();
+	rtQuality.WriteCvar();
 
 	CMenuFramework::SaveAndPopMenu();
 }
@@ -159,6 +183,31 @@ void CMenuAudio::_Init( void )
 	vibration.onChanged = VoidCb( &CMenuAudio::VibrateChanged );
 	vibration.SetCoord( 700, 560 );
 
+	rtHeader.iFlags = QMF_INACTIVE | QMF_DROPSHADOW;
+	rtHeader.szName = L( "Ray-traced audio" );
+	rtHeader.colorBase = uiColorHelp;
+	rtHeader.SetCharSize( QM_BIGFONT );
+	rtHeader.SetRect( 700, 215, 300, 32 );
+
+	rtAudio.SetNameAndStatus( L( "Enable ray-traced audio" ), L( "Steam Audio: walls muffle what is behind them and every room has its own echo" ));
+	rtAudio.onChanged = CMenuEditable::WriteCvarCb;
+	rtAudio.SetCoord( 700, 255 );
+
+	rtHrtf.SetNameAndStatus( L( "3D audio for headphones (HRTF)" ), L( "Hear sounds above, below and behind you; turn off for speakers" ));
+	rtHrtf.onChanged = CMenuEditable::WriteCvarCb;
+	rtHrtf.SetCoord( 700, 290 );
+
+	rtReflections.SetNameAndStatus( L( "Ray-traced reverb" ), L( "Reflections traced through the map replace its preset room effects" ));
+	rtReflections.onChanged = CMenuEditable::WriteCvarCb;
+	rtReflections.SetCoord( 700, 325 );
+
+	static const char *rtQualityItems[] = { L( "Low" ), L( "Medium" ), L( "High" ) };
+	static CStringArrayModel rtQualityModel( rtQualityItems, V_ARRAYSIZE( rtQualityItems ));
+	rtQuality.Setup( &rtQualityModel );
+	rtQuality.SetNameAndStatus( L( "Reverb quality" ), L( "More rays and longer echoes cost more CPU" ));
+	rtQuality.onChanged = CMenuEditable::WriteCvarCb;
+	rtQuality.SetRect( 700, 400, 240, 32 );
+
 	AddItem( banner );
 	AddButton( L( "Done" ), nullptr, PC_DONE, VoidCb( &CMenuAudio::SaveAndPopMenu ));
 	AddItem( soundVolume );
@@ -169,6 +218,11 @@ void CMenuAudio::_Init( void )
 	AddItem( muteFocusLost );
 	AddItem( vibrationEnable );
 	AddItem( vibration );
+	AddItem( rtHeader );
+	AddItem( rtAudio );
+	AddItem( rtHrtf );
+	AddItem( rtReflections );
+	AddItem( rtQuality );
 }
 
 void CMenuAudio::_VidInit( )
