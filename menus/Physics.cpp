@@ -50,6 +50,7 @@ private:
 	CMenuCheckBox ragdolls;
 	CMenuSlider   maxRagdolls;
 	CMenuSlider   ragdollDelay;
+	CMenuSlider   ragdollStiffness;
 
 	CMenuAction   unavailable;
 };
@@ -71,6 +72,7 @@ void CMenuPhysics::SaveCb()
 	ragdolls.WriteCvar();
 	maxRagdolls.WriteCvar();
 	ragdollDelay.WriteCvar();
+	ragdollStiffness.WriteCvar();
 
 	SaveAndPopMenu();
 }
@@ -85,6 +87,7 @@ void CMenuPhysics::Restore()
 	ragdolls.DiscardChanges();
 	maxRagdolls.DiscardChanges();
 	ragdollDelay.DiscardChanges();
+	ragdollStiffness.DiscardChanges();
 }
 
 void CMenuPhysics::RestoreCb()
@@ -150,10 +153,15 @@ void CMenuPhysics::_Init( void )
 	ragdollDelay.LinkCvar( "cl_ragdoll_delay" );
 	ragdollDelay.SetCoord( right, 440 );
 
+	ragdollStiffness.SetNameAndStatus( L( "Ragdoll stiffness" ), L( "How stiffly the joints bend: 0 is limp, 1 the default, higher stiffer" ));
+	ragdollStiffness.Setup( 0.0f, 3.0f, 0.1f );
+	ragdollStiffness.LinkCvar( "cl_ragdoll_stiffness" );
+	ragdollStiffness.SetCoord( right, 510 );
+
 	unavailable.iFlags = QMF_INACTIVE | QMF_DROPSHADOW;
 	unavailable.szName = L( "This engine has no Box3D physics" );
 	unavailable.colorBase = uiColorHelp;
-	unavailable.SetRect( right, 520, 400, 24 );
+	unavailable.SetRect( right, 580, 400, 24 );
 
 	AddItem( banner );
 	AddButton( L( "Done" ), nullptr, PC_DONE, VoidCb( &CMenuPhysics::SaveCb ));
@@ -169,6 +177,7 @@ void CMenuPhysics::_Init( void )
 	AddItem( ragdolls );
 	AddItem( maxRagdolls );
 	AddItem( ragdollDelay );
+	AddItem( ragdollStiffness );
 	AddItem( unavailable );
 }
 
@@ -177,7 +186,7 @@ void CMenuPhysics::Reload()
 	// an engine without Box3D has none of these
 	const bool active = EngFuncs::GetCvarString( "cl_phys_debris" )[0] != '\0';
 
-	CMenuBaseItem *items[] = { &debris, &shells, &gibs, &lifetime, &maxPieces, &ragdolls, &maxRagdolls, &ragdollDelay };
+	CMenuBaseItem *items[] = { &debris, &shells, &gibs, &lifetime, &maxPieces, &ragdolls, &maxRagdolls, &ragdollDelay, &ragdollStiffness };
 	for( CMenuBaseItem *item : items )
 	{
 		item->SetGrayed( !active );
