@@ -222,7 +222,7 @@ void CMenuRayTracing::_Init( void )
 	nearest.LinkCvar( "rt_texture_nearest" );
 	nearest.SetCoord( right, 620 );
 
-	caustics.SetNameAndStatus( L( "Water caustics" ), L( "Light through water draws a moving web of caustics on what it lights" ));
+	caustics.SetNameAndStatus( L( "Caustics" ), L( "Light through water and bumpy glass is focused into caustics on what it lights" ));
 	caustics.LinkCvar( "rt_caustics" );
 	caustics.SetCoord( right, 660 );
 
