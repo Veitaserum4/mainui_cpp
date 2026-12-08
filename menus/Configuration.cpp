@@ -61,6 +61,8 @@ void CMenuOptions::_Init( void )
 		PC_AUDIO, UI_Audio_Menu, QMF_NOTIFY );
 	AddButton( L( "GameUI_Video" ), L( "Change screen size, video mode and gamma" ),
 		PC_VIDEO, UI_Video_Menu, QMF_NOTIFY );
+	AddButton( L( "Physics" ), L( "Debris, gibs and ragdolls" ),
+		"gfx/shell/btn_physics", UI_Physics_Menu, QMF_NOTIFY, 'p' ); // no art: drawn as text
 	AddButton( L( "Touch" ), L( "Change touch settings and buttons" ),
 		PC_TOUCH, UI_Touch_Menu, QMF_NOTIFY, 't' );
 	AddButton( L( "GameUI_Joystick" ), L( "Change gamepad axis and button settings" ),
